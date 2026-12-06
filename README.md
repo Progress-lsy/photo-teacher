@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/github/license/Progress-lsy/photo-teacher)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](requirements.txt)
 
-**[⬇ 下载 Windows 版（免安装 Python）](https://github.com/Progress-lsy/photo-teacher/releases/latest)** —— 双击 `筛片助手.exe` 就能用
+**[⬇ 下载 Windows 版（免安装 Python）](https://github.com/Progress-lsy/photo-teacher/releases/latest)** —— 下载后双击 `PhotoTeacher-v0.1-win64.exe` 就能用
 
 
 一个**本地运行的摄影助手**：批量筛片、指出技术问题、给出可执行的改法。
@@ -74,7 +74,9 @@
 
 ### 用打包好的程序
 
-下载 Releases 里的 `筛片助手.exe`，双击运行。Windows 10/11，无需装 Python。
+下载 Releases 里的 `PhotoTeacher-v0.1-win64.exe`，双击运行。Windows 10/11，无需装 Python。
+
+> 首次运行 Windows 可能提示「已保护你的电脑」，点「更多信息 → 仍要运行」即可——程序没有代码签名证书。
 
 ### 从源码运行
 
