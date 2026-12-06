@@ -1,5 +1,12 @@
 # 照片老师 / Photo Teacher
 
+[![Release](https://img.shields.io/github/v/release/Progress-lsy/photo-teacher?label=%E4%B8%8B%E8%BD%BD)](https://github.com/Progress-lsy/photo-teacher/releases/latest)
+[![License](https://img.shields.io/github/license/Progress-lsy/photo-teacher)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](requirements.txt)
+
+**[⬇ 下载 Windows 版（免安装 Python）](https://github.com/Progress-lsy/photo-teacher/releases/latest)** —— 双击 `筛片助手.exe` 就能用
+
+
 一个**本地运行的摄影助手**：批量筛片、指出技术问题、给出可执行的改法。
 
 它不评价"好不好看"——那由你决定。它只回答**能测量的问题**：糊没糊、曝没曝、噪点多少、参数是否合理。
