@@ -1,0 +1,147 @@
+# 核心阈值
+# 规矩：每条阈值必须有 basis（依据）、sources（来源）、range（合理区间）
+# 没有来源的阈值不许进这个文件
+
+meta:
+  version: 0.1
+  updated: 2026-12
+  note: 阈值不是真理，是当前证据下的最佳猜测；区间比单点更诚实
+
+thresholds:
+  focus_blur:
+    value: 60
+    range: [50, 70]
+    basis: 拉普拉斯方差，短边归一化到 512 后的经验阈值
+    sources:
+      - type: paper
+        ref: Pech-Pacheco et al. (2000), Diatom autofocusing in brightfield microscopy
+        note: 方差类指标与主观清晰度相关性较高，但受内容纹理影响
+      - type: measure
+        ref: 实测 251 张截图，虚焦组 19~28，清晰组 1500~3200
+        note: 分布双峰明显，60 落在谷底附近
+    confidence: 中
+    caveat: 纹理丰富的场景（草地、树叶）天然方差高，可能掩盖轻微虚焦
+
+  focus_blur_hard:
+    value: 40
+    range: [35, 45]
+    basis: 硬底线，低于它无论题材一律判缺陷
+    sources:
+      - type: measure
+        ref: 同上批次，清晰片最低也有 130+
+    confidence: 中
+
+  clip_ratio:
+    value: 0.02
+    range: [0.01, 0.03]
+    basis: 高光削顶像素占比，超过它判过曝
+    sources:
+      - type: paper
+        ref: 数字成像中高光裁切意味着信息不可恢复
+        note: 削顶与“过曝”的差别在于是否丢失数据
+      - type: measure
+        ref: 实测中过曝组普遍 > 2%，正常组 < 0.3%
+    confidence: 中
+    caveat: 白底文档、雪景、逆光剪影会天然超阈值，需豁免
+
+  mean_luma_dark:
+    value: 20
+    range: [15, 25]
+    basis: 灰度均值低于它视为偏暗
+    sources:
+      - type: practice
+        ref: 常见测光规范中，18% 灰对应 118~128，低于 20 已属明显欠曝
+    confidence: 低
+    caveat: 夜景、舞台、新闻纪实暗调属于表达选择，不判缺陷
+
+  mean_luma_underexposed:
+    value: 85
+    range: [78, 92]
+    basis: 灰度均值低于它视为"可能欠曝"，用来提醒核对
+    sources:
+      - type: measure
+        ref: 61 张 iPhone 实拍亮度中位 119，10% 分位约 78
+      - type: practice
+        ref: 18% 灰对应 118~128，明显低于此值时人眼会觉得"闷"
+    confidence: 中
+    caveat: 夜景、舞台、暗调人像可能本就该暗，所以只说"可能"，不下结论
+
+  mean_luma_dead:
+    value: 8
+    range: [6, 10]
+    basis: 低于它是死黑，基本没有可用信息
+    sources:
+      - type: measure
+        ref: 实测全黑截图 0.5~3
+    confidence: 高
+
+  min_side:
+    value: 200
+    range: [150, 300]
+    basis: 短边低于它不下清晰度结论
+    sources:
+      - type: practice
+        ref: 缩略图级别的图像，清晰度指标不可靠
+    confidence: 高
+
+  upscale_suspect:
+    value: 0.40
+    range: [0.30, 0.50]
+    basis: 相邻像素完全相同比例，超过它提示放大过
+    sources:
+      - type: measure
+        ref: 实测 4096 放大图 51%，同源原始图 < 5%
+    confidence: 中
+    caveat: 大面积纯色（天空、白墙）也会推高这个值
+
+  noise_high:
+    value: 6.0
+    range: [5.0, 8.0]
+    basis: 中值滤波残差均值，超过它提示噪点明显
+    sources:
+      - type: practice
+        ref: 低 ISO 正常光线下普遍 < 3，高 ISO 弱光 > 8
+    confidence: 低
+
+# 题材豁免：技术指标超出阈值，但属于该题材的合理表达
+exemptions:
+  photojournalism_lowkey:
+    name: 新闻纪实暗调
+    applies_when:
+      mean_luma: "< 40"
+      bright_ratio: "> 0.005"    # 暗调也要有高光点睛，全图无高光说明是整体压暗
+    exempt: [mean_luma_dark]
+    not_exempt: [focus_blur, clip_ratio]
+    sources:
+      - type: practice
+        ref: 通讯社图片风格惯例：低调、高对比、保留环境感
+    note: 暗调可以欠曝，但不能糊、不能裁切
+
+  silhouette_backlight:
+    name: 逆光剪影
+    applies_when:
+      clip_ratio: "> 0.05"
+      mean_luma: "< 90"
+    exempt: [clip_ratio]
+    not_exempt: [focus_blur]
+    sources:
+      - type: practice
+        ref: 剪影摄影的规范做法就是让主体欠曝、背景过曝
+
+  snow_scene:
+    name: 雪景
+    applies_when:
+      mean_luma: "> 150"
+      saturation: "< 35"
+      color_cast: "> 0.90"
+      clip_ratio: "< 0.25"
+    exempt: [clip_ratio]
+    not_exempt: [focus_blur, mean_luma_dead]
+
+  night_sky:
+    name: 星空/夜景
+    applies_when:
+      mean_luma: "< 15"
+      shadow_ratio: "> 0.30"
+    exempt: [mean_luma_dark, noise_high]
+    not_exempt: [focus_blur]

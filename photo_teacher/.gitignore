@@ -1,0 +1,5 @@
+﻿__pycache__/
+*.pyc
+_demo_album/
+_demo_*.jpg
+knowledge/params_library.json

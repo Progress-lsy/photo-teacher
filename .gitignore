@@ -1,0 +1,32 @@
+# 运行时产物
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 打包
+build/
+dist/
+*.spec
+
+# 用户数据（含 API Key，绝不提交）
+ai_config.json
+settings.json
+*.log
+memory.json
+
+# 生成的图片与考题
+benchmark/images/
+benchmark/*.csv
+benchmark/_preview/
+bench_synth/
+_demo_album/*.jpg
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store
